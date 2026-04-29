@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Ropa</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .comprar-btn { background-color: #4CAF50; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+        .comprar-btn:hover { background-color: #45a049; }
+    </style>
+</head>
+<body>
+    <h1>Inventario de Ropa</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for codigo, datos in inventario.items() %}
+            <tr>
+                <td>{{ codigo }}</td>
+                <td>{{ datos.nombre }}</td>
+                <td>${{ "%.2f"|format(datos.precio) }}</td>
+                <td>{{ datos.stock }}</td>
+                <td>
+                    {% if datos.stock > 0 %}
+                    <button class="comprar-btn" onclick="comprar('{{ codigo }}')">Comprar</button>
+                    {% else %}
+                    Sin stock
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        async function comprar(codigo) {
+            try {
+                const response = await fetch('/comprar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ codigo: codigo }),
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    alert(`Compra exitosa! Stock restante: ${data.stock_restante}`);
+                    location.reload(); // Recargar la página para actualizar el stock
+                } else {
+                    alert(`Error: ${data.detail}`);
+                }
+            } catch (error) {
+                alert('Error en la compra');
+            }
+        }
+    </script>
+</body>
+</html>
